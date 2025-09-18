@@ -100,20 +100,6 @@ class _LawHistoryPageState extends State<LawHistoryPage> {
             subtitle: Text('浏览时间: ${_formatTimestamp(item.timestamp)}'),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: () async {
-              // 🔄 本地更新浏览顺序（移除旧条目，添加新条目到顶部）
-              setState(() {
-                _history.removeAt(index);
-                _history.insert(
-                  0,
-                  LawHistoryItem(
-                    lawType: item.lawType, //
-                    lawId: item.lawId,
-                    lawName: item.lawName,
-                    timestamp: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-                  ),
-                );
-              });
-
               // 📖 跳转到全文页面
               await Navigator.push(
                 context,
