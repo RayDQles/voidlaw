@@ -25,9 +25,8 @@ class LawHistoryItem {
 
 class LawHistoryPage extends StatefulWidget {
   final int userId;
-  final void Function(String lawName)? onLawSelected; // 回调
 
-  const LawHistoryPage({super.key, required this.userId, this.onLawSelected});
+  const LawHistoryPage({super.key, required this.userId});
 
   @override
   State<LawHistoryPage> createState() => _LawHistoryPageState();
@@ -49,7 +48,6 @@ class _LawHistoryPageState extends State<LawHistoryPage> {
   /// 获取浏览历史记录（按 user_id）
   Future<void> _fetchHistory() async {
     try {
-      print(userId);
       final uri = Uri.parse(getBrowseHistoryAPI(userId, 50));
       final response = await http.get(uri);
 
@@ -103,20 +101,6 @@ class _LawHistoryPageState extends State<LawHistoryPage> {
             subtitle: Text('浏览时间: ${_formatTimestamp(item.timestamp)}'),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: () async {
-              // 🔄 本地更新浏览顺序（移除旧条目，添加新条目到顶部）
-              setState(() {
-                _history.removeAt(index);
-                _history.insert(
-                  0,
-                  LawHistoryItem(
-                    lawType: item.lawType, //
-                    lawId: item.lawId,
-                    lawName: item.lawName,
-                    timestamp: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-                  ),
-                );
-              });
-
               // 📖 跳转到全文页面
               await Navigator.push(
                 context,
@@ -132,9 +116,6 @@ class _LawHistoryPageState extends State<LawHistoryPage> {
 
               // ✅ 返回后刷新一次，确保顺序与时间戳与后端一致
               if (mounted) _fetchHistory();
-
-              // 回调
-              widget.onLawSelected?.call(item.lawName);
             },
           );
         },

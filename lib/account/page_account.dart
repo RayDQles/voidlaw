@@ -150,17 +150,7 @@ class AccountPage extends StatelessWidget {
   }
 
   void _goHistory(BuildContext context, int userId) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => LawHistoryPage(
-          userId: userId,
-          onLawSelected: (lawName) {
-            // 可以在这里跳转全文页面
-          },
-        ),
-      ),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (_) => LawHistoryPage(userId: userId)));
   }
 
   @override
