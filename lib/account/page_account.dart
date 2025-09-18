@@ -9,8 +9,10 @@ import 'package:provider/provider.dart';
 
 import '../api.dart';
 import '../account/page_register.dart';
-import '../providers/app_settings.dart';
+import '../providers/app_configuration.dart';
 import '../account/page_browse_history.dart';
+
+
 
 class AccountPage extends StatelessWidget {
   final VoidCallback? onLogin;

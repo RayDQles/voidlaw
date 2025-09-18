@@ -7,7 +7,7 @@ import 'dart:convert';
 
 import '../api.dart';
 import '../providers/favorite_provider.dart';
-import '../providers/app_settings.dart';
+import '../providers/app_configuration.dart';
 
 import 'widgets/text_setting.dart';
 import 'widgets/text_catalog.dart';

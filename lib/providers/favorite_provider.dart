@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../api.dart';
-import 'app_settings.dart';
+import 'app_configuration.dart';
 
 class FavoriteManager extends ChangeNotifier {
   final AppSettings appSettings;

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'dart:convert';
 
 import 'api.dart';
-import '../providers/app_settings.dart';
+import '../providers/app_configuration.dart';
 import 'buttons/law_search.dart';
 import 'buttons/qr_scan.dart';
 import 'providers/favorite_provider.dart';

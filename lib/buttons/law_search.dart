@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
 import '../api.dart';
-import '../providers/app_settings.dart';
+import '../providers/app_configuration.dart';
 import '../full_text/page_fulltext.dart';
 
 class LawSearchPage extends StatefulWidget {

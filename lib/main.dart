@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'page_splash.dart';
-import 'providers/app_settings.dart';
+import 'providers/app_configuration.dart';
 import 'providers/favorite_provider.dart';
 
 void main() async {

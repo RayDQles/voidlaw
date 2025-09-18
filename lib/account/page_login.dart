@@ -4,7 +4,7 @@ import 'dart:convert';
 
 import '../api.dart';
 import 'package:provider/provider.dart';
-import '../providers/app_settings.dart';
+import '../providers/app_configuration.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});

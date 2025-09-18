@@ -12,6 +12,9 @@ class AppSettings with ChangeNotifier {
   String? _avatarBase64;
   bool _isLoggedIn = false;
 
+  bool _notificationsEnabled = true;
+  bool _favoriteUpdatesEnabled = true;
+
   // —— SharedPreferences Keys ——
   static const String _fontSizeKey = 'font_size';
   static const String _isDarkModeKey = 'is_dark_mode';
@@ -19,6 +22,8 @@ class AppSettings with ChangeNotifier {
   static const String _usernameKey = 'username';
   static const String _avatarKey = 'avatarBase64';
   static const String _isLoggedInKey = 'is_logged_in';
+  static const String _notificationsEnabledKey = 'notifications_enabled';
+  static const String _favoriteUpdatesEnabledKey = 'favorite_updates_enabled';
 
   // —— Getters ——
   double get fontSize => _fontSize; //
@@ -27,6 +32,9 @@ class AppSettings with ChangeNotifier {
   String? get username => _username; //
   String? get avatarBase64 => _avatarBase64; //
   bool get isLoggedIn => _isLoggedIn; //
+  bool get notificationsEnabled => _notificationsEnabled; //
+  bool get favoriteUpdatesEnabled => _favoriteUpdatesEnabled; //
+  bool get canShowFavoriteNotifications => _notificationsEnabled && _favoriteUpdatesEnabled; //
 
   /// 初始化设置（启动时调用）
   Future<void> loadSettings() async {
@@ -37,6 +45,8 @@ class AppSettings with ChangeNotifier {
     _username = prefs.getString(_usernameKey);
     _avatarBase64 = prefs.getString(_avatarKey);
     _isLoggedIn = prefs.getBool(_isLoggedInKey) ?? false;
+    _notificationsEnabled = prefs.getBool(_notificationsEnabledKey) ?? true;
+    _favoriteUpdatesEnabled = prefs.getBool(_favoriteUpdatesEnabledKey) ?? true;
 
     notifyListeners();
   }
@@ -54,6 +64,22 @@ class AppSettings with ChangeNotifier {
     _isDarkMode = !_isDarkMode;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_isDarkModeKey, _isDarkMode);
+    notifyListeners();
+  }
+
+  /// 通知开关
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    _notificationsEnabled = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_notificationsEnabledKey, enabled);
+    notifyListeners();
+  }
+
+  /// 收藏更新提醒开关
+  Future<void> setFavoriteUpdatesEnabled(bool enabled) async {
+    _favoriteUpdatesEnabled = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_favoriteUpdatesEnabledKey, enabled);
     notifyListeners();
   }
 
