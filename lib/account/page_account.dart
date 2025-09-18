@@ -12,13 +12,17 @@ import '../account/page_register.dart';
 import '../providers/app_configuration.dart';
 import '../account/page_browse_history.dart';
 
-
-
 class AccountPage extends StatelessWidget {
   final VoidCallback? onLogin;
   final ValueChanged<String>? onRegisterSuccess;
 
   const AccountPage({super.key, required this.onLogin, this.onRegisterSuccess});
+
+  void _showSnackBarIfAllowed(BuildContext context, String message) {
+    final appSettings = context.read<AppSettings>();
+    if (!appSettings.notificationsEnabled) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
 
   Future<void> _pickImage(BuildContext context, int userId, void Function(String) onAvatarChanged) async {
     final picker = ImagePicker();
@@ -62,12 +66,12 @@ class AccountPage extends StatelessWidget {
 
       if (response.statusCode == 200) {
         onAvatarChanged(base64Avatar); // 立刻更新 UI 头像
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('头像上传成功')));
+        _showSnackBarIfAllowed(context, '头像上传成功');
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('头像上传失败：${response.statusCode}')));
+        _showSnackBarIfAllowed(context, '头像上传失败：${response.statusCode}');
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('选择/裁剪失败：$e')));
+      _showSnackBarIfAllowed(context, '选择/裁剪失败：$e');
     }
   }
 
@@ -190,11 +194,9 @@ class AccountPage extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      if (!isLoggedIn || userId == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先登录')));
-                        return;
+                      if (isLoggedIn && userId != null) {
+                        _pickImage(context, userId, (base64) => appSettings.updateAvatar(base64));
                       }
-                      _pickImage(context, userId, (base64) => appSettings.updateAvatar(base64));
                     },
                     child: Stack(
                       alignment: Alignment.bottomRight,
@@ -213,8 +215,18 @@ class AccountPage extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(isLoggedIn ? (username ?? '已登录用户') : '立即登录', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                      if (isLoggedIn && userId != null) Text('ID: $userId', style: Theme.of(context).textTheme.bodySmall),
+                      Text(
+                        //
+                        isLoggedIn ? (username ?? '无用户名用户') : '立即登录',
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                      if (isLoggedIn && userId != null)
+                        //
+                        Text(
+                          //
+                          'ID: $userId',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                     ],
                   ),
                 ],

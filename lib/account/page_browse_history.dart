@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 import 'dart:convert';
 
 import '../api.dart';
 import '../full_text/page_fulltext.dart';
+import '../providers/app_configuration.dart';
 
 /// 定义浏览历史记录项
 class LawHistoryItem {
@@ -22,8 +24,8 @@ class LawHistoryItem {
 }
 
 class LawHistoryPage extends StatefulWidget {
-  final int userId; // ✅ 改成 userId
-  final void Function(String lawName)? onLawSelected; // 可选回调
+  final int userId;
+  final void Function(String lawName)? onLawSelected; // 回调
 
   const LawHistoryPage({super.key, required this.userId, this.onLawSelected});
 
@@ -34,21 +36,22 @@ class LawHistoryPage extends StatefulWidget {
 class _LawHistoryPageState extends State<LawHistoryPage> {
   List<LawHistoryItem> _history = [];
   bool _loading = true;
+  late int userId;
 
   @override
   void initState() {
     super.initState();
+    final appSettings = Provider.of<AppSettings>(context, listen: false);
+    userId = appSettings.userId!;
     _fetchHistory();
   }
 
   /// 获取浏览历史记录（按 user_id）
   Future<void> _fetchHistory() async {
     try {
-      // ✅ 直接用 user_id 查询；等你把 api.dart 的方法改好也可以改用封装函数
-      final uri = Uri.parse('$baseUrl/user/browse_history/list?user_id=${widget.userId}&limit=50');
+      print(userId);
+      final uri = Uri.parse(getBrowseHistoryAPI(userId, 50));
       final response = await http.get(uri);
-
-      if (!mounted) return;
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
@@ -129,7 +132,8 @@ class _LawHistoryPageState extends State<LawHistoryPage> {
 
               // ✅ 返回后刷新一次，确保顺序与时间戳与后端一致
               if (mounted) _fetchHistory();
-              // 回调（可选）
+
+              // 回调
               widget.onLawSelected?.call(item.lawName);
             },
           );

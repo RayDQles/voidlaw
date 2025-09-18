@@ -32,12 +32,7 @@ const String updateAvatarAPI = '$baseUrl/user/update_avatar'; // 头像更新接
 // ---------- 浏览历史相关 ----------
 const String addBrowseHistoryAPI = '$baseUrl/user/browse_history/add'; // 添加浏览历史(POST: username, law_type, law_id, law_name)
 const String clearBrowseHistoryAPI = '$baseUrl/user/browse_history/clear'; // 清空浏览历史
-String getBrowseHistoryAPI([int? userId, int limit = 10]) {
-  if (userId == null) {
-    return '$baseUrl/user/browse_history/list?limit=$limit';
-  }
-  return '$baseUrl/user/browse_history/list?user_id=$userId&limit=$limit';
-}
+String getBrowseHistoryAPI(int userId, [int limit = 10]) => '$baseUrl/user/browse_history/list?user_id=$userId&limit=$limit';
 
 // ---------------- 收藏法律相关 ----------------
 const String addFavoriteLawAPI = '$baseUrl/user/favorite_law/add';
