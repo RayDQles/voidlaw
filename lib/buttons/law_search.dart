@@ -319,7 +319,10 @@ class LawSearchPageState extends State<LawSearchPage> {
     await Clipboard.setData(ClipboardData(text: content));
 
     // 使用保存的 scaffoldMessenger 来显示 SnackBar
-    scaffoldMessenger.showSnackBar(SnackBar(content: Text('内容已复制到剪切板')));
+    final appSettings = context.read<AppSettings>();
+    if (appSettings.notificationsEnabled) {
+      scaffoldMessenger.showSnackBar(SnackBar(content: Text('内容已复制到剪切板')));
+    }
   }
 
   void showArticleDialog(String title, String content) {

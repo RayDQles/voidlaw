@@ -325,8 +325,12 @@ class _HomePageState extends State<HomePage> {
             tooltip: '扫码二维码',
             onPressed: () async {
               final result = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const QRScannerPage()));
+              if (!mounted) return;
               if (result != null && result.isNotEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('扫码结果：$result')));
+                final appSettings = context.read<AppSettings>();
+                if (appSettings.notificationsEnabled) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('扫码结果：$result')));
+                }
               }
             },
           ),
@@ -558,7 +562,9 @@ class _HomePageState extends State<HomePage> {
                 onPressed: (_) async {
                   final appSettings = context.read<AppSettings>();
                   if (!appSettings.isLoggedIn) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先登录以收藏法律')));
+                    if (appSettings.notificationsEnabled) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先登录以收藏法律')));
+                    }
                     return;
                   }
                   if (isFavorite) {
@@ -566,8 +572,14 @@ class _HomePageState extends State<HomePage> {
                   } else {
                     await favoriteManager.addFavoriteLaw(lawId: lawId, lawType: selectedCategory, lawName: lawName, lawLevel: lawLevel, publisher: publisher, pubDate: pubDate);
                   }
-                  if (context.mounted) setState(() {});
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isFavorite ? '已取消收藏：$lawName' : '已收藏：$lawName')));
+                  if (context.mounted) {
+                    setState(() {});
+                    if (appSettings.canShowFavoriteNotifications) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(isFavorite ? '已取消收藏：$lawName' : '已收藏：$lawName')),
+                      );
+                    }
+                  }
                 },
               ),
             ],

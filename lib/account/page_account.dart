@@ -18,6 +18,12 @@ class AccountPage extends StatelessWidget {
 
   const AccountPage({super.key, required this.onLogin, this.onRegisterSuccess});
 
+  void _showSnackBarIfAllowed(BuildContext context, String message) {
+    final appSettings = context.read<AppSettings>();
+    if (!appSettings.notificationsEnabled) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _pickImage(BuildContext context, int userId, void Function(String) onAvatarChanged) async {
     final picker = ImagePicker();
     try {
@@ -60,12 +66,12 @@ class AccountPage extends StatelessWidget {
 
       if (response.statusCode == 200) {
         onAvatarChanged(base64Avatar); // 立刻更新 UI 头像
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('头像上传成功')));
+        _showSnackBarIfAllowed(context, '头像上传成功');
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('头像上传失败：${response.statusCode}')));
+        _showSnackBarIfAllowed(context, '头像上传失败：${response.statusCode}');
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('选择/裁剪失败：$e')));
+      _showSnackBarIfAllowed(context, '选择/裁剪失败：$e');
     }
   }
 
@@ -127,7 +133,7 @@ class AccountPage extends StatelessWidget {
       final String? avatarBase64 = data['avatar'] ?? data['avatarBase64'];
 
       if (username == null || username.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('注册返回缺少用户名')));
+        _showSnackBarIfAllowed(context, '注册返回缺少用户名');
         return;
       }
 
@@ -189,7 +195,7 @@ class AccountPage extends StatelessWidget {
                   GestureDetector(
                     onTap: () {
                       if (!isLoggedIn || userId == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先登录')));
+                        _showSnackBarIfAllowed(context, '请先登录');
                         return;
                       }
                       _pickImage(context, userId, (base64) => appSettings.updateAvatar(base64));

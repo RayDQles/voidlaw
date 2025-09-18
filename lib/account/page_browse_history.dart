@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 import 'dart:convert';
 
 import '../api.dart';
 import '../full_text/page_fulltext.dart';
+import '../providers/app_settings.dart';
 
 /// 定义浏览历史记录项
 class LawHistoryItem {
@@ -62,7 +64,10 @@ class _LawHistoryPageState extends State<LawHistoryPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('加载浏览记录失败：$e')));
+      final appSettings = context.read<AppSettings>();
+      if (appSettings.notificationsEnabled) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('加载浏览记录失败：$e')));
+      }
     }
   }
 

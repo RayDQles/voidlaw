@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 
 import 'dart:convert';
 import 'dart:io';
@@ -7,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 import '../api.dart';
+import '../providers/app_settings.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -24,6 +26,12 @@ class _RegisterPageState extends State<RegisterPage> {
   File? _selectedImage;
   final ImagePicker _picker = ImagePicker();
 
+  void _showSnackBarIfAllowed(String message) {
+    final appSettings = context.read<AppSettings>();
+    if (!appSettings.notificationsEnabled) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _pickImage() async {
     final picked = await _picker.pickImage(source: ImageSource.gallery);
     if (picked != null) {
@@ -38,7 +46,7 @@ class _RegisterPageState extends State<RegisterPage> {
     final password = _passwordController.text.trim();
 
     if (username.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请输入用户名和密码')));
+      _showSnackBarIfAllowed('请输入用户名和密码');
       return;
     }
 
@@ -66,7 +74,7 @@ class _RegisterPageState extends State<RegisterPage> {
       final data = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('注册成功')));
+        _showSnackBarIfAllowed('注册成功');
 
         final result = jsonEncode({
           //
@@ -80,10 +88,10 @@ class _RegisterPageState extends State<RegisterPage> {
         }
       } else {
         final data = jsonDecode(response.body);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('注册失败：${data['detail'] ?? '未知错误'}')));
+        _showSnackBarIfAllowed('注册失败：${data['detail'] ?? '未知错误'}');
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('网络异常：$e')));
+      _showSnackBarIfAllowed('网络异常：$e');
     } finally {
       if (mounted) {
         setState(() {

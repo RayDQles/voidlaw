@@ -110,7 +110,10 @@ class _LawFullTextPageState extends State<LawFullTextPage> {
     await Clipboard.setData(ClipboardData(text: content));
 
     // 使用保存的 scaffoldMessenger 来显示 SnackBar
-    scaffoldMessenger.showSnackBar(SnackBar(content: Text('内容已复制到剪切板')));
+    final appSettings = context.read<AppSettings>();
+    if (appSettings.notificationsEnabled) {
+      scaffoldMessenger.showSnackBar(SnackBar(content: Text('内容已复制到剪切板')));
+    }
   }
 
   @override
@@ -170,7 +173,12 @@ class _LawFullTextPageState extends State<LawFullTextPage> {
     } catch (e) {
       debugPrint('加载失败详情: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('加载失败: ${e.toString()}'), duration: const Duration(seconds: 3)));
+        final appSettings = context.read<AppSettings>();
+        if (appSettings.notificationsEnabled) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('加载失败: ${e.toString()}'), duration: const Duration(seconds: 3)),
+          );
+        }
         setState(() => isLoading = false);
       }
     }

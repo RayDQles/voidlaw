@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../account/page_notification_settings.dart';
 import '../providers/app_settings.dart';
 import '../providers/favorite_provider.dart';
 
@@ -23,14 +24,19 @@ class SettingsDrawer extends StatelessWidget {
                     leading: const Icon(Icons.notifications),
                     title: const Text('通知设置'),
                     onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('通知设置开发中')));
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const NotificationSettingsPage()),
+                      );
                     },
                   ),
                   ListTile(
                     leading: const Icon(Icons.lock),
                     title: const Text('隐私与安全'),
                     onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('隐私与安全开发中')));
+                      final appSettings = context.read<AppSettings>();
+                      if (appSettings.notificationsEnabled) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('隐私与安全开发中')));
+                      }
                     },
                   ),
                 ],
@@ -53,7 +59,9 @@ class SettingsDrawer extends StatelessWidget {
                         await appSettings.logout();
                         context.read<FavoriteManager>().clearFavorites();
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('已退出登录')));
+                          if (appSettings.notificationsEnabled) {
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('已退出登录')));
+                          }
                           Navigator.of(context).pop();
                         }
                       }
